@@ -11,9 +11,10 @@ See `intent.md` for what we are building and why, and `spec.md` for how. When th
   - The **only** exceptions are the two LLM provider modules (spec §9.3):
     - `src/lib/ai/claude.ts` (Claude API). It is on only when a human has set
       `ANTHROPIC_API_KEY`; the chat and CV translation both use it then.
-    - `src/lib/ai/claude-code.ts` (the local Claude Code CLI, chat only). It is on only when a
-      human developer has set `AI_PROVIDER=claude-code`, and never in a production build. It
-      sends chat content to Anthropic under that developer's own Claude Code login.
+    - `src/lib/ai/claude-code.ts` (the local Claude Code CLI). It is on only when a human
+      developer has set `AI_PROVIDER=claude-code`, and never in a production build. Then every
+      AI feature (both chats and CV translation) uses it instead of the API key, sending that
+      content to Anthropic under the developer's own Claude Code login.
 
     Agents must never enable either one, add a key, or add another provider or outbound call.
     Automated tests and E2E never call them: they use fakes (`AI_PROVIDER=fake` forces the

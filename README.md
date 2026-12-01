@@ -15,10 +15,10 @@ pnpm test:e2e                           # Playwright E2E + axe (starts its own s
 The app currently reads CVs from `sample_data/` into memory. Edits last until the server
 restarts. There's no login yet (spec M2), so keep the dev server on localhost.
 
-The chat uses Claude when `ANTHROPIC_API_KEY` is set. For local development you can use your
+The chat and CV translation use Claude when `ANTHROPIC_API_KEY` is set. For local development you can use your
 own Claude Code login instead: install the `claude` CLI, sign in, and start the server with
-`pnpm dev:claude` (optionally `CLAUDE_CODE_MODEL=sonnet pnpm dev:claude`). It sends chat
-content to Anthropic like the API does, so use it with the fictional sample data only (spec §9.3).
+`pnpm dev:claude` (optionally `CLAUDE_CODE_MODEL=sonnet pnpm dev:claude`). Both chats and
+translation then use it. It sends that content to Anthropic like the API does, so use it with the fictional sample data only (spec §9.3).
 It never runs in a production build.
 
 ## Local database

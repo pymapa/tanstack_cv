@@ -5,8 +5,9 @@
  * contact details, client names or meta). Two implementations:
  * - `fakeTranslator`: deterministic, no network, prefixes each text with `[FI] ` / `[EN] `.
  *   Used in tests, E2E and dev with `AI_PROVIDER=fake`.
- * - the LLM translator, which calls Claude through `claudeStructured` in `./claude`. It is used
- *   when `ANTHROPIC_API_KEY` is set, like the chat.
+ * - the LLM translator, which calls Claude like the chat does: through the local Claude Code CLI
+ *   (`claudeCodeStructured` in `./claude-code`) in development with `AI_PROVIDER=claude-code`,
+ *   else through `claudeStructured` in `./claude` when `ANTHROPIC_API_KEY` is set.
  */
 import { z } from 'zod'
 import { LANGUAGE_NAMES, type CvLanguage, type TextSegment } from '~/cv/translation'
@@ -113,15 +114,27 @@ export const createLlmTranslator =
     return ok(translated)
   }
 
-type TranslatorConfig = Readonly<{ provider: string | undefined; claudeConfigured: boolean }>
+type TranslatorConfig = Readonly<{
+  provider: string | undefined
+  claudeConfigured: boolean
+  /** `isClaudeCodeEnabled()`: `AI_PROVIDER=claude-code` in a dev server. */
+  claudeCodeEnabled: boolean
+}>
 
 /**
- * The translator for this environment, or null when AI is off. Claude is used whenever
- * `ANTHROPIC_API_KEY` is set, the same rule as the chat. `AI_PROVIDER=fake` overrides it
- * for E2E and offline work.
+ * The translator for this environment, or null when AI is off. Same rule as the chat: the local
+ * Claude Code CLI when it is turned on (dev only), else Claude when `ANTHROPIC_API_KEY` is set.
+ * `AI_PROVIDER=fake` overrides both for E2E and offline work.
  */
-export const selectCvTranslator = ({ provider, claudeConfigured }: TranslatorConfig): CvTranslator | null => {
+export const selectCvTranslator = ({
+  provider,
+  claudeConfigured,
+  claudeCodeEnabled,
+}: TranslatorConfig): CvTranslator | null => {
   if (provider === 'fake') return fakeTranslator
+  if (claudeCodeEnabled) {
+    return createLlmTranslator(async (request) => (await import('./claude-code')).claudeCodeStructured(request))
+  }
   if (claudeConfigured) {
     return createLlmTranslator(async (request) => (await import('./claude')).claudeStructured(request))
   }

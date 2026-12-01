@@ -17,6 +17,7 @@ import { join } from 'node:path'
 
 import {
   type AnyTool,
+  chat,
   type ContentPart,
   convertSchemaToJsonSchema,
   EventType,
@@ -30,6 +31,8 @@ import {
   type StructuredOutputOptions,
   type StructuredOutputResult,
 } from '@tanstack/ai/adapters'
+
+import type { z } from 'zod'
 
 import { err, ok, type Result } from '~/lib/result'
 
@@ -412,5 +415,38 @@ export class ClaudeCodeTextAdapter extends BaseTextAdapter<
     })
     if (!output.ok) throw new Error(FAILURE_MESSAGE)
     return { data: output.value, rawText: JSON.stringify(output.value) }
+  }
+}
+
+/**
+ * One structured call through the local Claude Code CLI, the dev-only twin of
+ * `claudeStructured` in `./claude` (same request and result). Any failure is `AI_UNAVAILABLE`.
+ */
+export async function claudeCodeStructured(
+  request: Readonly<{ system: string; user: string; schema: z.ZodType; signal: AbortSignal }>,
+  runner: ClaudeCodeRunner = runClaudeCode,
+): Promise<Result<unknown, 'AI_UNAVAILABLE'>> {
+  if (request.signal.aborted) return err('AI_UNAVAILABLE')
+  const abortController = new AbortController()
+  const abort = () => {
+    abortController.abort()
+  }
+  request.signal.addEventListener('abort', abort)
+  try {
+    const value: unknown = await chat({
+      adapter: new ClaudeCodeTextAdapter(runner),
+      systemPrompts: [request.system],
+      messages: [{ role: 'user', content: request.user }],
+      outputSchema: request.schema,
+      stream: false,
+      abortController,
+      // The library logs errors to the console by default, and they can quote model output.
+      debug: false,
+    })
+    return ok(value)
+  } catch {
+    return err('AI_UNAVAILABLE')
+  } finally {
+    request.signal.removeEventListener('abort', abort)
   }
 }

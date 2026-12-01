@@ -6,6 +6,7 @@ import {
   childEnv,
   claudeCodeArgs,
   createClaudeCodeRunner,
+  claudeCodeStructured,
   ClaudeCodeTextAdapter,
   type ClaudeCodeRun,
   type ClaudeCodeRunner,
@@ -263,5 +264,41 @@ describe('ClaudeCodeTextAdapter', () => {
     })
 
     expect(result).toEqual({ answer: 42 })
+  })
+})
+
+describe('claudeCodeStructured', () => {
+  const request = (signal = new AbortController().signal) => ({
+    system: 'Translate.',
+    user: 'Hello',
+    schema: z.object({ text: z.string() }),
+    signal,
+  })
+
+  it('should return the structured output of one Claude Code call', async () => {
+    const { runner, runs } = scriptedRunner([{ text: 'Hei' }])
+
+    const result = await claudeCodeStructured(request(), runner)
+
+    expect(result).toEqual(ok({ text: 'Hei' }))
+    expect(runs[0]?.system).toContain('Translate.')
+    expect(runs[0]?.prompt).toContain('Hello')
+  })
+
+  it('should return AI_UNAVAILABLE when the call fails', async () => {
+    const { runner } = scriptedRunner([])
+
+    expect(await claudeCodeStructured(request(), runner)).toEqual(err('AI_UNAVAILABLE'))
+  })
+
+  it('should not call Claude Code when the request is already cancelled', async () => {
+    const { runner, runs } = scriptedRunner([{ text: 'Hei' }])
+    const controller = new AbortController()
+    controller.abort()
+
+    const result = await claudeCodeStructured(request(controller.signal), runner)
+
+    expect(result).toEqual(err('AI_UNAVAILABLE'))
+    expect(runs).toHaveLength(0)
   })
 })
