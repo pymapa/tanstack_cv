@@ -64,7 +64,7 @@ export const getCvFn = createServerFn({ method: 'GET' })
   })
 
 const BoundedCvDocument = CvDocument.refine((doc) => JSON.stringify(doc).length <= MAX_DOCUMENT_BYTES, {
-  message: 'The CV is too large',
+  error: 'The CV is too large',
 })
 
 const SaveInput = z.strictObject({

@@ -7,3 +7,7 @@ allowBuilds:
   esbuild: true
 onlyBuiltDependencies:
   - esbuild
+# Security overrides (spec §9.1 A03). drizzle-kit's old @esbuild-kit loader pins esbuild 0.18,
+# which has GHSA-67mh-4wv8-2f99; drizzle-kit only uses esbuild's transform API, which 0.25 keeps.
+overrides:
+  '@esbuild-kit/core-utils>esbuild': 0.25.12

@@ -24,7 +24,7 @@ const jsonObject = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape)
 export const IsoPartialDate = z
   .string()
   .regex(/^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$/, {
-    message: 'Use YYYY, YYYY-MM or YYYY-MM-DD',
+    error: 'Use YYYY, YYYY-MM or YYYY-MM-DD',
   })
 
 const TitledItem = z.strictObject({
