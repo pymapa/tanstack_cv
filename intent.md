@@ -95,7 +95,9 @@ with a short note on the intended approach. This list is part of the deliverable
   `sample_data/`, so edits are lost on restart.
 - **AI chat editing (spec §7.6, M6):** the model proposes a validated JSON patch, the user reviews
   it as diff cards and accepts or rejects each change, and the result is saved as a revision.
-  The provider is off until a human approves the data transfer (spec §9.3).
+  The provider is off until a human approves the data transfer (spec §9.3). For local
+  development the chat can also run through a developer's own headless Claude Code
+  (`AI_PROVIDER=claude-code`, never in production).
 - **History diff (spec §7.5):** compare two revisions side by side. Restore is built: it saves the
   old content as a new revision. Intended approach for the diff: a pure function that lists the
   changed fields between the selected revision and the current one.
@@ -163,6 +165,13 @@ with a short note on the intended approach. This list is part of the deliverable
 - **Old CV sent once per turn.** Each builder tool call is a round trip that re-sends the whole
   conversation, the old CV included. Intended approach: send the file once (Anthropic Files API or
   a server-side text copy) and use prompt caching for the rest.
+- **Attachments and translation with the Claude Code backend.** `AI_PROVIDER=claude-code` sends
+  text only and replaces PDF or image attachments with a note, and CV translation still needs the
+  API key. Intended approach: pass the turn to `claude -p --input-format stream-json` as content
+  blocks (documents included), and route `claudeStructured` through the same runner.
+- **Streaming replies with the Claude Code backend.** Each turn's text arrives in one piece.
+  Intended approach: `--output-format stream-json --include-partial-messages` and emit text deltas
+  as they arrive, parsing the tool calls from the final structured output.
 - **Saved CV builder chat.** The builder chat lasts as long as the page. Intended approach: the
   saved-chat store of the CV assistant, keyed by the draft once drafts are saved.
 

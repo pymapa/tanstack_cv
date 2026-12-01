@@ -672,6 +672,15 @@ events).
   human confirms: (1) a DPA with Anthropic covers this use, (2) the region/retention settings
   are acceptable, (3) employees are informed. Tests and E2E never call the model; they use
   fakes. This is required by `AGENTS.md`.
+- **Dev-only Claude Code backend for the chat.** A developer may set `AI_PROVIDER=claude-code`
+  to run the chat through their local, headless Claude Code CLI (`claude -p`,
+  `src/lib/ai/claude-code.ts`) instead of the API key. It is the same data transfer to
+  Anthropic, under the developer's own Claude Code login and its plan's terms, so it is for
+  local development with the fictional `sample_data/` only and is refused in production builds
+  (gated on Vite's build-time `import.meta.env.DEV`). Each model turn is one CLI call with Claude Code's own tools, MCP
+  servers, settings and saved sessions off; the CLI answers with JSON (text plus tool calls)
+  and TanStack AI's loop runs the agent's tools as usual. It reads text only: PDF and image
+  attachments are replaced with a note. CV translation still needs `ANTHROPIC_API_KEY`.
 - Data minimization (§7.6) strips contact details before any call. `x-conversionNotes`
   and tags are never sent.
 - Never log prompts or model outputs. Store token counts only. `ai_message.content` is in
@@ -770,7 +779,9 @@ without a test that failed first. Name tests `should <behavior> when <condition>
 DATABASE_URL=postgres://cvbank:cvbank-local@localhost:5432/cvbank   # matches docker-compose.yml defaults
 BETTER_AUTH_SECRET=            # >= 32 random bytes, e.g. `openssl rand -base64 48`
 BETTER_AUTH_URL=http://localhost:3000
-AI_PROVIDER=                   # optional: fake forces the offline fake translator (E2E)
+AI_PROVIDER=                   # optional: fake forces the offline fake translator (E2E);
+                               # claude-code runs the chat through the local Claude Code CLI (dev only, §9.3)
+CLAUDE_CODE_MODEL=             # optional: model alias for AI_PROVIDER=claude-code, e.g. sonnet
 AI_EFFORT=medium               # low | medium | high
 ANTHROPIC_API_KEY=             # turns Claude on for chat + translation (human approval, §9.3)
 PDF_MAX_CONCURRENCY=2
