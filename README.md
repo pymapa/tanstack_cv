@@ -15,6 +15,12 @@ pnpm test:e2e                           # Playwright E2E + axe (starts its own s
 The app currently reads CVs from `sample_data/` into memory. Edits last until the server
 restarts. There's no login yet (spec M2), so keep the dev server on localhost.
 
+The chat uses Claude when `ANTHROPIC_API_KEY` is set. For local development you can use your
+own Claude Code login instead: install the `claude` CLI, sign in, and start the server with
+`AI_PROVIDER=claude-code pnpm dev` (optionally `CLAUDE_CODE_MODEL=sonnet`). It sends chat
+content to Anthropic like the API does, so use it with the fictional sample data only (spec §9.3).
+It never runs in a production build.
+
 ## Local database
 
 PostgreSQL 17 runs in Docker (`docker-compose.yml`) and keeps its data in the `cv-db-data`

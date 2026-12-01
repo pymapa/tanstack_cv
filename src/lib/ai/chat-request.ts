@@ -1,6 +1,7 @@
 import { chat, chatParamsFromRequestBody, toServerSentEventsResponse } from '@tanstack/ai'
 
-import { claudeText, isClaudeConfigured } from '~/lib/ai/claude'
+import { claudeText } from '~/lib/ai/claude'
+import { ClaudeCodeTextAdapter, isClaudeCodeEnabled } from '~/lib/ai/claude-code'
 import { loopGuard } from '~/lib/ai/loop-guard'
 import { checkAttachments } from '~/lib/ai/work-spec'
 
@@ -36,6 +37,19 @@ export async function runParamsFrom(body: unknown): Promise<RunParams | null> {
   }
 }
 
+type BackendEnv = Readonly<{ AI_PROVIDER?: string; ANTHROPIC_API_KEY?: string }>
+
+/**
+ * Which model backend the chat uses: the local Claude Code CLI when a developer opted in with
+ * `AI_PROVIDER=claude-code` in a dev server (`dev`, see `isClaudeCodeEnabled`), else the Claude
+ * API when its key is set, else none.
+ */
+export function chatBackend(env: BackendEnv, dev: boolean = import.meta.env.DEV): 'claude-code' | 'claude-api' | null {
+  if (isClaudeCodeEnabled(env, dev)) return 'claude-code'
+  if (env.ANTHROPIC_API_KEY?.trim()) return 'claude-api'
+  return null
+}
+
 function jsonError(status: number, error: string) {
   return Response.json({ error }, { status })
 }
@@ -61,8 +75,12 @@ export async function handleChatRequest(request: Request, agent: ChatAgent): Pro
   const run = await runParamsFrom(body)
   if (run === null) return jsonError(400, 'The request is not a chat run.')
 
-  if (!isClaudeConfigured()) {
-    return jsonError(503, 'ANTHROPIC_API_KEY is not set on the server.')
+  const backend = chatBackend(process.env)
+  if (backend === null) {
+    return jsonError(
+      503,
+      'No chat model is set up on the server: set ANTHROPIC_API_KEY, or AI_PROVIDER=claude-code in development.',
+    )
   }
 
   const abortController = new AbortController()
@@ -72,7 +90,7 @@ export async function handleChatRequest(request: Request, agent: ChatAgent): Pro
 
   try {
     const stream = chat({
-      adapter: claudeText(),
+      adapter: backend === 'claude-code' ? new ClaudeCodeTextAdapter() : claudeText(),
       tools: agent.tools,
       systemPrompts: [agent.systemPrompt],
       agentLoopStrategy: loopGuard({ repeatable: agent.repeatableTools ?? [] }),
