@@ -17,7 +17,7 @@ restarts. There's no login yet (spec M2), so keep the dev server on localhost.
 
 The chat uses Claude when `ANTHROPIC_API_KEY` is set. For local development you can use your
 own Claude Code login instead: install the `claude` CLI, sign in, and start the server with
-`AI_PROVIDER=claude-code pnpm dev` (optionally `CLAUDE_CODE_MODEL=sonnet`). It sends chat
+`pnpm dev:claude` (optionally `CLAUDE_CODE_MODEL=sonnet pnpm dev:claude`). It sends chat
 content to Anthropic like the API does, so use it with the fictional sample data only (spec §9.3).
 It never runs in a production build.
 

@@ -795,6 +795,7 @@ when it first creates the volume.
 | Command | Does |
 |---|---|
 | `pnpm dev` | Start the dev server on :3000 |
+| `pnpm dev:claude` | The dev server with the chat on the local Claude Code CLI (`AI_PROVIDER=claude-code`, §9.3) |
 | `pnpm db:up` / `pnpm db:down` | Start Postgres and wait until it's healthy / stop it (the volume is kept) |
 | `pnpm db:psql` | Open a psql shell in the database container |
 | `pnpm db:migrate` / `pnpm db:generate` | Apply / generate Drizzle migrations |

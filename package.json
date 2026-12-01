@@ -8,6 +8,7 @@
   "packageManager": "pnpm@11.3.0",
   "scripts": {
     "dev": "vite dev",
+    "dev:claude": "AI_PROVIDER=claude-code vite dev",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
