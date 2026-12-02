@@ -156,17 +156,26 @@ describe('createLlmTranslator cancellation', () => {
 
 describe('selectCvTranslator', () => {
   it('should use Claude when an API key is set, like the chat', () => {
-    const translator = selectCvTranslator({ provider: undefined, claudeConfigured: true })
+    const translator = selectCvTranslator({ provider: undefined, claudeConfigured: true, claudeCodeEnabled: false })
 
     expect(translator).not.toBeNull()
     expect(translator).not.toBe(fakeTranslator)
   })
 
   it('should be off when no API key is set', () => {
-    expect(selectCvTranslator({ provider: undefined, claudeConfigured: false })).toBeNull()
+    expect(selectCvTranslator({ provider: undefined, claudeConfigured: false, claudeCodeEnabled: false })).toBeNull()
+  })
+
+  it('should use the local Claude Code CLI in development when AI_PROVIDER is claude-code, like the chat', () => {
+    const translator = selectCvTranslator({ provider: 'claude-code', claudeConfigured: false, claudeCodeEnabled: true })
+
+    expect(translator).not.toBeNull()
+    expect(translator).not.toBe(fakeTranslator)
   })
 
   it('should use the fake translator when AI_PROVIDER is fake, even with a key (tests and offline work)', () => {
-    expect(selectCvTranslator({ provider: 'fake', claudeConfigured: true })).toBe(fakeTranslator)
+    expect(selectCvTranslator({ provider: 'fake', claudeConfigured: true, claudeCodeEnabled: true })).toBe(
+      fakeTranslator,
+    )
   })
 })

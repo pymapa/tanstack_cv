@@ -8,6 +8,7 @@ import { searchCvs } from '~/cv/search'
 import { FACET_KINDS } from '~/cv/search-text'
 import { CV_LANGUAGES, MAX_VARIANT_LENGTH } from '~/cv/translation'
 import { isClaudeConfigured } from '~/lib/ai/claude'
+import { isClaudeCodeEnabled } from '~/lib/ai/claude-code'
 import { selectCvTranslator } from '~/lib/ai/cv-translator'
 import type { CreateCvError } from '../repositories/cv-repository'
 import { getCvRepository } from '../repositories/instance'
@@ -63,7 +64,7 @@ export const getCvFn = createServerFn({ method: 'GET' })
   })
 
 const BoundedCvDocument = CvDocument.refine((doc) => JSON.stringify(doc).length <= MAX_DOCUMENT_BYTES, {
-  message: 'The CV is too large',
+  error: 'The CV is too large',
 })
 
 const SaveInput = z.strictObject({
@@ -127,6 +128,7 @@ export const translateCvFn = createServerFn({ method: 'POST' })
     const translator = selectCvTranslator({
       provider: process.env.AI_PROVIDER?.trim(),
       claudeConfigured: isClaudeConfigured(),
+      claudeCodeEnabled: isClaudeCodeEnabled(process.env),
     })
     const result = await translateCv({ repo: await getCvRepository(), translator, signal }, data)
     return result.ok ? { ok: true, draft: result.value } : { ok: false, error: result.error }

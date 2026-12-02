@@ -19,7 +19,7 @@ export const StoredChat = z
   .array(StoredMessage)
   .max(MAX_STORED_MESSAGES)
   .refine((messages) => JSON.stringify(messages).length <= MAX_STORED_CHAT_CHARS, {
-    message: 'The chat is too large to save',
+    error: 'The chat is too large to save',
   })
 
 type ChatMessage = Readonly<{
